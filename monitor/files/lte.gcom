@@ -1,0 +1,21 @@
+# set lte module from environment
+opengt
+ set com 115200n81
+ set senddelay 0.02
+ waitquiet 0.2 0.2
+ flash 0.1
+
+:start
+ print "Reset LTE Mode\n"
+ send "at\r\n"
+ get 0.2 "" $s
+ print $s
+ send "at\r\n"
+ get 0.2 "" $s
+ print $s
+ send "AT+DIALMODE=0\r\n"
+ get 0.2 "" $s
+ print $s
+ send 'AT$MYCONFIG="usbnetmode",0\r\n'
+ get 0.2 "" $s
+ print $s

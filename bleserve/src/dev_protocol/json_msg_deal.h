@@ -1,0 +1,408 @@
+#ifndef __JSON__MSG__DEAL__H__
+#define __JSON__MSG__DEAL__H__
+#include <stdio.h>
+#include "cJSON.h"
+#include "json_common.h"
+#include "json_dev_param_protocol.h"
+#define JSON_WRITE_CMD							1000
+#define JSON_READ_CMD							2000
+#define JSON_REPORT_CMD							3000
+
+#define JSON_MSG_CMD_WRITE(msg_id)	(msg_id>=JSON_WRITE_CMD && msg_id<JSON_READ_CMD)
+#define JSON_MSG_CMD_READ(msg_id)	(msg_id>=JSON_READ_CMD && msg_id<JSON_REPORT_CMD)
+
+
+
+//json协议列表
+
+//系统控制
+#define JSON_CMD_RESET							0
+#define JSON_CMD_FACTORY_RESET					1
+#define JSON_CMD_NCP_OTA						2
+#define JSON_CMD_NCP_OTA_RESULT					3
+#define JSON_CMD_OTA							4
+#define JSON_CMD_OTA_RESULT						5
+#define JSON_CMD_DEV_INFO						6
+#define JSON_CMD_NET_REPORT_INTERVAL			7
+#define JSON_CMD_NET_REPORT 					8
+#define JSON_CMD_NTP						    9
+#define JSON_CMD_LED						    10
+#define JSON_CMD_RESTORE					    11
+#define JSON_CMD_ALLCFG 					    12
+
+
+
+
+
+//网络参数
+#define JSON_CMD_NET_WAN                       20
+#define JSON_CMD_NET_WIFI_SCAN                 21
+#define JSON_CMD_NET_LAN                       22
+
+
+//ble配置
+#define JSON_CMD_BLE_SERVICE                   30
+#define JSON_CMD_BLE_SCAN_UPLOAD               31
+#define JSON_CMD_BLE_FILTER                    32
+#define JSON_CMD_BLE_ADV                       33
+
+
+
+
+
+//蓝牙扫描上报数据
+#define JSON_CMD_BLE_REPORT_DATA				70
+#define JSON_CMD_POWER_LOSS_REPORT 			    71
+
+
+
+
+//蓝牙连接通讯
+//BXP_B_D
+#define JSON_CMD_BXP_B_D_CONN								100
+#define JSON_CMD_BXP_B_D_CONN_RESULT						101
+#define JSON_CMD_BXP_B_D_GET_DEVINFO						102
+#define JSON_CMD_BXP_B_D_DEVINFO							103
+#define JSON_CMD_BXP_B_D_GET_STATUS							104
+#define JSON_CMD_BXP_B_D_STATUS								105
+#define JSON_CMD_BXP_B_D_REMOVE_ALARM						106
+#define JSON_CMD_BXP_B_D_REMOVE_ALARM_RESULT				107
+
+#define JSON_CMD_BXP_B_D_CTRL_LED							109
+#define JSON_CMD_BXP_B_D_CTRL_LED_RESULT					110
+#define JSON_CMD_BXP_B_D_CTRL_BUZZER						111
+#define JSON_CMD_BXP_B_D_CTRL_BUZZER_RESULT					112
+#define JSON_CMD_BXP_B_D_DEL_TRIGGER_RECORD					113
+#define JSON_CMD_BXP_B_D_DEL_TRIGGER_RECORD_RESULT			114
+#define JSON_CMD_BXP_B_D_3AXIS_NOTIFY_SWITCH				115
+#define JSON_CMD_BXP_B_D_3AXIS_NOTIFY_SWITCH_RESULT			116
+#define JSON_CMD_BXP_B_D_3AXIS_NOTIFY						117
+#define JSON_CMD_BXP_B_D_DEV_CLOSE							118
+#define JSON_CMD_BXP_B_D_DEV_CLOSE_RESULT					119
+#define JSON_CMD_BXP_B_D_GET_ADV_PARAM						120
+#define JSON_CMD_BXP_B_D_GET_ADV_PARAM_RESULT				121
+#define JSON_CMD_BXP_B_D_SET_ADV_PARAM						122
+#define JSON_CMD_BXP_B_D_SET_ADV_PARAM_RESULT				123
+
+//BXP_B_CR
+#define JSON_CMD_BXP_B_CR_CONN								150
+#define JSON_CMD_BXP_B_CR_CONN_RESULT						151
+#define JSON_CMD_BXP_B_CR_GET_DEVINFO						152
+#define JSON_CMD_BXP_B_CR_DEVINFO							153
+#define JSON_CMD_BXP_B_CR_GET_STATUS						154
+#define JSON_CMD_BXP_B_CR_STATUS							155
+#define JSON_CMD_BXP_B_CR_REMOVE_ALARM						156
+#define JSON_CMD_BXP_B_CR_REMOVE_ALARM_RESULT				157
+#define JSON_CMD_BXP_B_CR_CTRL_LED							158
+#define JSON_CMD_BXP_B_CR_CTRL_LED_RESULT					159
+#define JSON_CMD_BXP_B_CR_CTRL_BUZZER						160
+#define JSON_CMD_BXP_B_CR_CTRL_BUZZER_RESULT				161
+#define JSON_CMD_BXP_B_CR_DEL_TRIGGER_RECORD				162
+#define JSON_CMD_BXP_B_CR_DEL_TRIGGER_RECORD_RESULT			163
+#define JSON_CMD_BXP_B_CR_3AXIS_NOTIFY_SWITCH				164
+#define JSON_CMD_BXP_B_CR_3AXIS_NOTIFY_SWITCH_RESULT		165
+#define JSON_CMD_BXP_B_CR_3AXIS_NOTIFY						166
+#define JSON_CMD_BXP_B_CR_DEV_CLOSE							167
+#define JSON_CMD_BXP_B_CR_DEV_CLOSE_RESULT					168
+#define JSON_CMD_BXP_B_CR_CTRL_MOTOR						169
+#define JSON_CMD_BXP_B_CR_CTRL_MOTOR_RESULT					170
+#define JSON_CMD_BXP_B_CR_TRIGGER_NOTIFY_SWITCH				171
+#define JSON_CMD_BXP_B_CR_TRIGGER_NOTIFY_SWITCH_RESULT		172
+#define JSON_CMD_BXP_B_CR_TRIGGER_NOTIFY					173
+#define JSON_CMD_BXP_B_CR_GET_ADV_PARAM						174
+#define JSON_CMD_BXP_B_CR_GET_ADV_PARAM_RESULT				175
+#define JSON_CMD_BXP_B_CR_SET_ADV_PARAM						176
+#define JSON_CMD_BXP_B_CR_SET_ADV_PARAM_RESULT				177
+
+
+
+
+
+
+
+
+//general cmd
+#define JSON_CMD_BLE_DISCON_BEACON					200
+#define JSON_CMD_BLE_INQUIRE_BEACON_CONN 			201
+//202-203为V1.X需求使用，为了兼容不使用
+#define JSON_CMD_BLE_BEACON_DFU						205
+#define JSON_CMD_BLE_DFU_PRECENT					206
+#define JSON_CMD_BLE_DFU_STATUS						207
+#define JSON_CMD_BLE_DFU_RESULT						208
+#define JSON_CMD_BLE_CONN_TIMEOUT					209
+#define JSON_CMD_BLE_DISCON_REASON					210
+
+
+//general beacon
+#define JSON_CMD_GB_CONN						300
+#define JSON_CMD_GB_CONN_RESULT					301
+//#define JSON_CMD_GB_DISCON						302
+#define JSON_CMD_GB_GET_SERVICE					303
+#define JSON_CMD_GB_SERVICE						304
+#define JSON_CMD_GB_SWITCH_NOTIFY				305
+#define JSON_CMD_GB_SWITCH_NOTIFY_RESULT		306
+#define JSON_CMD_GB_READ_CHAR					307
+#define JSON_CMD_GB_READ_CHAR_RESULT			308
+#define JSON_CMD_GB_WRITE_CHAR					309
+#define JSON_CMD_GB_WRITE_CHAR_RESULT			310
+#define JSON_CMD_GB_NOTIFY						311
+
+
+//BXP_C
+#define JSON_CMD_BXP_C_CONN									350
+#define JSON_CMD_BXP_C_CONN_RESULT							351
+#define JSON_CMD_BXP_C_GET_DEVINFO							352
+#define JSON_CMD_BXP_C_DEVINFO								353
+#define JSON_CMD_BXP_C_GET_STATUS							354
+#define JSON_CMD_BXP_C_STATUS								355
+#define JSON_CMD_BXP_C_TH_NOTIFY_SWITCH						356
+#define JSON_CMD_BXP_C_TH_NOTIFY_SWITCH_RESULT				357
+#define JSON_CMD_BXP_C_TH_NOTIFY							358
+#define JSON_CMD_BXP_C_3AXIS_NOTIFY_SWITCH					359
+#define JSON_CMD_BXP_C_3AXIS_NOTIFY_SWITCH_RESULT			360
+#define JSON_CMD_BXP_C_3AXIS_NOTIFY							361
+#define JSON_CMD_BXP_C_HISTORY_TH_NOTIFY_SWITCH				362
+#define JSON_CMD_BXP_C_HISTORY_TH_NOTIFY_SWITCH_RESULT		363
+#define JSON_CMD_BXP_C_HISTORY_TH_NOTIFY					364
+#define JSON_CMD_BXP_C_CLEAR_HISTORY_TH						365
+#define JSON_CMD_BXP_C_CLEAR_HISTORY_TH_RESULT				366
+#define JSON_CMD_BXP_C_DEV_CLOSE							367
+#define JSON_CMD_BXP_C_DEV_CLOSE_RESULT						368
+#define JSON_CMD_BXP_C_GET_TH_SAMPLING_RATE					369
+#define JSON_CMD_BXP_C_GET_TH_SAMPLING_RATE_RESULT			370
+#define JSON_CMD_BXP_C_SET_TH_SAMPLING_RATE					371
+#define JSON_CMD_BXP_C_SET_TH_SAMPLING_RATE_RESULT			372
+#define JSON_CMD_BXP_C_GET_ADV_PARAM						373
+#define JSON_CMD_BXP_C_GET_ADV_PARAM_RESULT					374
+#define JSON_CMD_BXP_C_SET_ADV_PARAM						375
+#define JSON_CMD_BXP_C_SET_ADV_PARAM_RESULT					376
+
+
+
+//BXP_D
+#define JSON_CMD_BXP_D_CONN									400
+#define JSON_CMD_BXP_D_CONN_RESULT							401
+#define JSON_CMD_BXP_D_GET_DEVINFO							402
+#define JSON_CMD_BXP_D_DEVINFO								403
+#define JSON_CMD_BXP_D_GET_STATUS							404
+#define JSON_CMD_BXP_D_STATUS								405
+#define JSON_CMD_BXP_D_GET_3AXIS_PARAM						406
+#define JSON_CMD_BXP_D_GET_3AXIS_PARAM_RESULT				407
+#define JSON_CMD_BXP_D_SET_3AXIS_PARAM						408
+#define JSON_CMD_BXP_D_SET_3AXIS_PARAM_RESULT				409
+#define JSON_CMD_BXP_D_GET_3AXIS_ACCURACY					410
+#define JSON_CMD_BXP_D_GET_3AXIS_ACCURACY_RESULT			411
+#define JSON_CMD_BXP_D_SET_3AXIS_ACCURACY					412
+#define JSON_CMD_BXP_D_SET_3AXIS_ACCURACY_RESULT			413
+#define JSON_CMD_BXP_D_3AXIS_NOTIFY_SWITCH					414
+#define JSON_CMD_BXP_D_3AXIS_NOTIFY_SWITCH_RESULT			415
+#define JSON_CMD_BXP_D_3AXIS_NOTIFY							416
+#define JSON_CMD_BXP_D_DEV_CLOSE							417
+#define JSON_CMD_BXP_D_DEV_CLOSE_RESULT						418
+#define JSON_CMD_BXP_D_GET_ADV_PARAM						419
+#define JSON_CMD_BXP_D_GET_ADV_PARAM_RESULT					420
+#define JSON_CMD_BXP_D_SET_ADV_PARAM						421
+#define JSON_CMD_BXP_D_SET_ADV_PARAM_RESULT					422
+
+
+#define JSON_CMD_BXP_T_CONN									450
+#define JSON_CMD_BXP_T_CONN_RESULT							451       
+#define JSON_CMD_BXP_T_GET_DEVINFO							452     
+#define JSON_CMD_BXP_T_DEVINFO								453   
+#define JSON_CMD_BXP_T_GET_STATUS							454        
+#define JSON_CMD_BXP_T_STATUS								455     
+#define JSON_CMD_BXP_T_GET_3AXIS_PARAM						456     
+#define JSON_CMD_BXP_T_GET_3AXIS_PARAM_RESULT				457    
+#define JSON_CMD_BXP_T_SET_3AXIS_PARAM						458    
+#define JSON_CMD_BXP_T_SET_3AXIS_PARAM_RESULT				459      
+#define JSON_CMD_BXP_T_GET_MOTION_TRIGGER_RECORD		    460     
+#define JSON_CMD_BXP_T_GET_MOTION_TRIGGER_RECORD_RESULT		461     
+#define JSON_CMD_BXP_T_DELETE_MOTION_TRIGGER_RECORD			462     
+#define JSON_CMD_BXP_T_DELETE_MOTION_TRIGGER_RECORD_RESULT	463   
+#define JSON_CMD_BXP_T_SET_LED_FLASH_PARAM			        464     
+#define JSON_CMD_BXP_T_SET_LED_FLASH_PARAM_RESULT		    465     
+#define JSON_CMD_BXP_T_3AXIS_NOTIFY_SWITCH					466     
+#define JSON_CMD_BXP_T_3AXIS_NOTIFY_SWITCH_RESULT			467    
+#define JSON_CMD_BXP_T_3AXIS_NOTIFY							468     
+#define JSON_CMD_BXP_T_DEV_CLOSE							469     
+#define JSON_CMD_BXP_T_DEV_CLOSE_RESULT						470     
+#define JSON_CMD_BXP_T_GET_ADV_PARAM						471     
+#define JSON_CMD_BXP_T_GET_ADV_PARAM_RESULT					472    
+#define JSON_CMD_BXP_T_SET_ADV_PARAM						473     
+#define JSON_CMD_BXP_T_SET_ADV_PARAM_RESULT					474     
+
+
+
+
+
+//BXP_S
+#define JSON_CMD_BXP_S_CONN									500
+#define JSON_CMD_BXP_S_CONN_RESULT							501
+#define JSON_CMD_BXP_S_GET_DEVINFO							502
+#define JSON_CMD_BXP_S_DEVINFO								503
+#define JSON_CMD_BXP_S_GET_STATUS							504
+#define JSON_CMD_BXP_S_STATUS								505
+#define JSON_CMD_BXP_S_TH_NOTIFY_SWITCH						506
+#define JSON_CMD_BXP_S_TH_NOTIFY_SWITCH_RESULT				507
+#define JSON_CMD_BXP_S_TH_NOTIFY							508
+#define JSON_CMD_BXP_S_3AXIS_NOTIFY_SWITCH					509
+#define JSON_CMD_BXP_S_3AXIS_NOTIFY_SWITCH_RESULT			510
+#define JSON_CMD_BXP_S_3AXIS_NOTIFY							511
+#define JSON_CMD_BXP_S_GET_HISTORY_TH						512
+#define JSON_CMD_BXP_S_GET_HISTORY_TH_RESULT				513
+#define JSON_CMD_BXP_S_HISTORY_TH_NOTIFY					514
+#define JSON_CMD_BXP_S_CLEAR_HISTORY_TH						515
+#define JSON_CMD_BXP_S_CLEAR_HISTORY_TH_RESULT				516
+#define JSON_CMD_BXP_S_GET_TH_SENSOR_PARAM					517
+#define JSON_CMD_BXP_S_GET_TH_SENSOR_PARAM_RESULT			518
+#define JSON_CMD_BXP_S_SET_TH_SENSOR_PARAM					519
+#define JSON_CMD_BXP_S_SET_TH_SENSOR_PARAM_RESULT			520
+#define JSON_CMD_BXP_S_GET_HALL_COUNT						521
+#define JSON_CMD_BXP_S_GET_HALL_COUNT_RESULT				522
+#define JSON_CMD_BXP_S_CLEAR_HALL_COUNT						523
+#define JSON_CMD_BXP_S_CLEAR_HALL_COUNT_RESULT				524
+#define JSON_CMD_BXP_S_CTRL_LED								525
+#define JSON_CMD_BXP_S_CTRL_LED_RESULT						526
+#define JSON_CMD_BXP_S_DEV_CLOSE							527
+#define JSON_CMD_BXP_S_DEV_CLOSE_RESULT						528
+#define JSON_CMD_BXP_S_GET_ADV_PARAM						529
+#define JSON_CMD_BXP_S_GET_ADV_PARAM_RESULT					530
+#define JSON_CMD_BXP_S_SET_ADV_PARAM						531
+#define JSON_CMD_BXP_S_SET_ADV_PARAM_RESULT					532
+
+
+
+//MK_PIR
+#define JSON_CMD_MK_PIR_CONN								550
+#define JSON_CMD_MK_PIR_CONN_RESULT							551
+#define JSON_CMD_MK_PIR_GET_DEVINFO							552
+#define JSON_CMD_MK_PIR_DEVINFO								553
+#define JSON_CMD_MK_PIR_GET_STATUS							554
+#define JSON_CMD_MK_PIR_STATUS								555
+#define JSON_CMD_MK_PIR_NOTIFY_SWITCH						556
+#define JSON_CMD_MK_PIR_NOTIFY_SWITCH_RESULT				557
+#define JSON_CMD_MK_PIR_NOTIFY								558
+#define JSON_CMD_MK_PIR_GET_SENSITIVITY						559
+#define JSON_CMD_MK_PIR_GET_SENSITIVITY_RESULT				560
+#define JSON_CMD_MK_PIR_SET_SENSITIVITY						561
+#define JSON_CMD_MK_PIR_SET_SENSITIVITY_RESULT				562
+#define JSON_CMD_MK_PIR_GET_DELAY_STATUS					563
+#define JSON_CMD_MK_PIR_GET_DELAY_STATUS_RESULT				564
+#define JSON_CMD_MK_PIR_SET_DELAY_STATUS					565
+#define JSON_CMD_MK_PIR_SET_DELAY_STATUS_RESULT				566
+#define JSON_CMD_MK_PIR_DEV_CLOSE							567
+#define JSON_CMD_MK_PIR_DEV_CLOSE_RESULT					568
+#define JSON_CMD_MK_PIR_GET_ADV_PARAM						569
+#define JSON_CMD_MK_PIR_GET_ADV_PARAM_RESULT				570
+#define JSON_CMD_MK_PIR_SET_ADV_PARAM						571
+#define JSON_CMD_MK_PIR_SET_ADV_PARAM_RESULT				572
+
+
+
+//MK_TOF
+#define JSON_CMD_MK_TOF_CONN								600
+#define JSON_CMD_MK_TOF_CONN_RESULT							601
+#define JSON_CMD_MK_TOF_GET_DEVINFO							602
+#define JSON_CMD_MK_TOF_DEVINFO								603
+#define JSON_CMD_MK_TOF_GET_STATUS							604
+#define JSON_CMD_MK_TOF_STATUS								605
+#define JSON_CMD_MK_TOF_3AXIS_NOTIFY_SWITCH					606
+#define JSON_CMD_MK_TOF_3AXIS_NOTIFY_SWITCH_RESULT			607
+#define JSON_CMD_MK_TOF_3AXIS_NOTIFY						608
+#define JSON_CMD_MK_TOF_DEV_CLOSE							609
+#define JSON_CMD_MK_TOF_DEV_CLOSE_RESULT					610
+#define JSON_CMD_MK_TOF_GET_ADV_PARAM						611
+#define JSON_CMD_MK_TOF_GET_ADV_PARAM_RESULT				612
+#define JSON_CMD_MK_TOF_SET_ADV_PARAM						613
+#define JSON_CMD_MK_TOF_SET_ADV_PARAM_RESULT				614
+#define JSON_CMD_MK_TOF_GET_SAMPLING_PARAM					615
+#define JSON_CMD_MK_TOF_GET_SAMPLING_PARAM_RESULT			616
+#define JSON_CMD_MK_TOF_SET_SAMPLING_PARAM					617
+#define JSON_CMD_MK_TOF_SET_SAMPLING_PARAM_RESULT			618
+#define JSON_CMD_MK_TOF_GET_DISTANCE_MODE					619
+#define JSON_CMD_MK_TOF_GET_DISTANCE_MODE_RESULT			620
+#define JSON_CMD_MK_TOF_SET_DISTANCE_MODE					621
+#define JSON_CMD_MK_TOF_SET_DISTANCE_MODE_RESULT			622
+#define JSON_CMD_MK_TOF_DISTANCE_NOTIFY_SWITCH				623
+#define JSON_CMD_MK_TOF_DISTANCE_NOTIFY_SWITCH_RESULT		624
+#define JSON_CMD_MK_TOF_DISTANCE_NOTIFY						625
+
+
+
+#define JSON_CMD_MAX_CMD			
+
+typedef uint8_t (*JSON_SEND_FUNC)(uint8_t*,uint16_t);
+
+/*
+ * @brief		json协议发送接口初始化
+ *
+ * @param[in]	func,发送接口函数
+*/
+void json_send_init(JSON_SEND_FUNC func);
+
+
+/*
+ * @brief		扫描数据序列化和发送
+ * @note		发送完成后将会调用cJSON_Delete删除json
+ *
+ * @param[in]	root,待序列化发送的JSON地址
+*/
+void json_print_send_scanpub(cJSON **root);
+
+/*
+ * @brief		json数据序列化和发送
+ * @note		发送完成后将会调用cJSON_Delete删除json
+ *
+ * @param[in]	root,待序列化发送的JSON地址
+*/
+void json_print_send_send_rpc(cJSON **root);
+
+/*
+ * @brief		json数据序列化和发送
+ * @note		发送完成后将会调用cJSON_Delete删除json
+ *
+ * @param[in]	root,待序列化发送的JSON地址
+*/
+void json_print_send_send_cmn(cJSON **root);
+
+
+/*
+ * @brief		对下行的json write命令的回复
+ *
+ * @param[in]	msgid,回复的json id
+ * @param[in]	result_code,回复的结果
+*/
+void json_msg_write_resp(uint16_t msgid,json_msg_result_t result_code);
+
+/*
+ * @brief		json底层接口发送
+ * @note		正常情况下调用json_print_send去序列化以及发送，特殊情况下调用此函数
+ *
+ * @param[in]	buf,数据指针
+ * @param[in]	len,数据长度
+ *
+ * @retval		0/1
+*/
+uint8_t json_send(uint8_t *buf,uint16_t len);
+
+
+/*
+ * @brief		json 协议头添加
+ * @note		构建一个统一的协议头处理函数，避免代码编写修改的问题
+ *
+ * @param[out]	head,json head 地址
+ * @param[in]	msg_id,json协议msgid
+ *
+ * @retval		0/1
+*/
+uint8_t json_msg_add_head(cJSON **head,uint16_t msg_id);
+
+
+/*
+ * @brief		json 协议处理函数
+ *
+ * @param[in]	buf,数据指针
+ * @param[in]	len,数据长度
+*/
+void json_msg_deal(uint8_t *buf,uint16_t len);
+#endif

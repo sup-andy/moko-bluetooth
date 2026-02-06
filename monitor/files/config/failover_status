@@ -1,0 +1,11 @@
+config apcli-iface
+        option status 'Not Connected'
+
+config apcli-iface
+        option status 'Not Connected'
+
+config apcli-iface
+        option status 'Not Connected'
+
+config apcli-iface
+        option status 'Not Connected'

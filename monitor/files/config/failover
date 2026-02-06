@@ -1,0 +1,33 @@
+config  failover 'failover'
+        option  enable 	'0'
+
+config  netcheck 'netcheck'
+        option  proto 	'http'
+        option  url 	''
+        option  retry 	'3'
+        option  intv 	'5'
+        option  cycle 	'5'
+
+config apcli-iface
+        option occupy '0'
+        option ssid 'T1'
+        option encryption 'WPA1PSKWPA2PSK/TKIPAES'
+        option key 'Moko4321'
+
+config apcli-iface
+        option occupy '0'
+        option ssid 'T2'
+        option encryption 'WPA1PSKWPA2PSK/TKIPAES'
+        option key 'Moko4321'
+
+config apcli-iface
+        option occupy '0'
+        option ssid 'T3'
+        option encryption 'WPA1PSKWPA2PSK/TKIPAES'
+        option key 'Moko4321'
+
+config apcli-iface
+        option occupy '0'
+        option ssid 'T3'
+        option encryption 'WPA1PSKWPA2PSK/TKIPAES'
+        option key 'Moko4321'

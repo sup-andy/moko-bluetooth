@@ -1,0 +1,127 @@
+#!/bin/sh
+
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+[ -e /etc/config/bleserve ] && return
+client_id=$(mtd_get_mac_binary factory 4)
+client_id=$(echo "$client_id" | sed s/://g | tr 'A-Z' 'a-z')
+         cat <<EOF >/etc/config/bleserve
+config  server 'server'
+        option type    'mqtt'
+        option upformat  'json_parse'
+        option Uptime  '1'
+        option Uptype  '1'
+        option Upconnectable '1'
+        option Upadvdata  '1'
+        option Upscancount  '1'
+        option upintv  '10'
+        option upunit  's'
+        option usbstore  '0'
+        option onlineintv '60'
+        option onlineunit 's'
+        option maxdata   '128'
+config  server 'mqtt'
+        option version '4'
+        option qos '0'
+        option type    'tcp'
+        option host    '47.104.172.169'
+        option port    '1883'
+        option clientid    '$client_id'
+        option cleansession    '1'
+        option scanpubtopic    '/MKGW8/$client_id/status'
+        option scanpubqos      '0'
+        option rpcPubTop   '/MKGW8/$client_id/pubgw'
+        option rpcSubTop   '/MKGW8/$client_id/subgw'
+        option communPubTop    '/MKGW8/$client_id/pubdev'
+        option communSubTop    '/MKGW8/$client_id/subdev'
+        option rpcQos    '1'
+        option keepalive   '60'
+        option contimeout  '5'
+        option lastwillset  '1'
+        option lastwillqos  '1'
+        option lastwillTop  '/MKGW8/$client_id/lwt'
+        option lastwillpayload  '{"msg_id":3999,"device_info":{"mac":"$client_id"},"data":{}}'
+        #option  maxdata     '128'
+config  server 'http'
+        option url ''
+        option contimeout  '5'
+        #option maxdata     '128'
+        option  maxmisrsp   '3'
+
+config  beacon 'blescan'
+        option enable  '1'
+        option fltdup  'none'
+        option fltrule 'mac'
+        option scanintv  '1600'
+        option scanwindow  '1600'
+        option phytype  '2'
+        option activescan  '1'
+
+
+        option fltrssi '-127'    #max 256
+        option fltmac ''    #max 256
+        option fltname ''
+        
+        option fltiBeacon_enable '1'
+        option fltiBeacon_min_majon '0'
+        option fltiBeacon_max_major '65535'
+        option fltiBeacon_min_minor '0'
+        option fltiBeacon_max_minor '65535'
+        option fltiBeacon_uuid ''
+        
+        option fltEddystone_UID_enable '1'
+        option fltEddystone_UID_namespace ''
+        option fltEddystone_UID_instance ''
+        
+        option fltEddystone_URL_enable '1'
+        option fltEddystone_URL_url ''
+
+        option fltEddystone_TLM_enable '1'
+        option fltEddystone_TLM_version '2'
+
+        option fltbxp_deviceinfo_enable '1'
+        option fltbxp_acc_enable '1'
+        option fltbxp_th_enable '1'
+        
+        option fltbxp_button_enable '1'
+        option fltbxp_button_single_press '1'
+        option fltbxp_button_double_press '1'
+        option fltbxp_button_long_press '1'
+        option fltbxp_abnormal_inactivity '1'
+        
+        option fltbxp_tag_enable '1'
+        option fltbxp_tag_id ''
+
+        option fltmk_pir_enable '1'
+        option fltmk_pir_delay_response_status '3'
+        option fltmk_pir_door_status '2'
+        option fltmk_pir_sensor_sensitivity '3'
+        option fltmk_pir_sensor_detection_status '2'
+        option fltmk_pir_min_major '0'
+        option fltmk_pir_max_major '65535'
+        option fltmk_pir_min_minor '0'
+        option fltmk_pir_max_minor '65535'
+        
+        option fltmk_tof_enable '1'
+        option fltmk_tof_mfg_code ''
+
+        option fltmk_nano_enable '1'
+        option fltmk_nano_mf_id ''
+        option fltmk_nano_adv_type '2'
+        
+        option fltunknown_enable '1'
+        option fltunknown_raw ''
+        
+config  beacon 'bleadv'
+        option enable  '0'
+        option uuid  '00000000000000000000000000000000'
+        option minor  '65535'
+        option major '65535'
+        option rssi  '-59'
+        option adv_interval  '1'
+        option tx_power_seq  '9'
+
+config beacon 'blecomm'
+        option comm_timeout '10'
+EOF

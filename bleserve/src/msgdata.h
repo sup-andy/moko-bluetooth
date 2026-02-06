@@ -1,0 +1,37 @@
+#ifndef __MSGDATA_H__
+#define __MSGDATA_H__
+    
+#include <osapi.h>
+
+#define MAX_BEACON_DATA 256
+
+#define MEM_ADDR_LIST   5
+
+
+typedef enum{
+	TYPE_GATEWAY_MAC = 0x1,
+	TYPE_GATEWAY_TIME,
+	TYPE_GATEWAY_DATA,
+	TYPE_GATEWAY_USB_DATA,
+}HEX_GATEWAYDATA_TYPE;
+
+typedef enum{
+	TYPE_BLE_TIMESTAMP = 0x1,
+	TYPE_BLE_BLEMAC = 0x2,
+	TYPE_BLE_RSSI = 0x3,
+	TYPE_BLE_TYPE = 0x4,
+	TYPE_BLE_SCAN_COUNT = 0x5,
+	TYPE_BLE_BLENAME = 0x6,
+	TYPE_BLE_BLEDATA = 0x7,
+	TYPE_BLE_CONNECTABLE = 0x8,
+	TYPE_BLE_MACTYPE = 0x9,
+}HEX_BLEDATA_TYPE;
+
+//int send_serv_data();
+
+
+#endif
+
+ 
+
+ 

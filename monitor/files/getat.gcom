@@ -1,0 +1,12 @@
+opengt
+ set com 115200n81
+ set comecho off
+ set senddelay 0.02
+ waitquiet 0.2 0.2
+ flash 0.1
+
+:start
+ send "at\r\n"
+ get 0.2 "" $s
+ send "at\r\n"
+ get 0.2 "" $s

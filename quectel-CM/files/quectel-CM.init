@@ -1,0 +1,99 @@
+#!/bin/sh /etc/rc.common
+# LTE startup script for Quectel EG915 on OpenWrt
+# Automatically reads configuration from /etc/config/network (section: network.lte)
+
+START=99
+USE_PROCD=1
+PROG=/usr/bin/quectel-CM
+
+# ---- Parameter validation ----
+validate_lte_section() {
+	uci_validate_section network interface "${1}" \
+		'disabled:bool:0' \
+		'apn:string' \
+		'pin:string' \
+		'uname:string' \
+		'pwd:string' \
+		'pdp:string'
+}
+
+# ---- Start service ----
+start_service() {
+	local disabled apn pin uname pwd pdp device metric
+
+	# Load LTE configuration
+	validate_lte_section lte || {
+		echo "[lte] Configuration validation failed"
+		return 1
+	}
+
+	config_load network
+	config_get disabled lte disabled 0
+	config_get apn lte apn
+	config_get uname lte uname
+	config_get pwd lte pwd
+	config_get pin lte pin
+	config_get pdp lte pdp
+	config_get device lte device
+	config_get metric lte metric
+
+	# Check if LTE is disabled
+	if [ "$disabled" = "1" ]; then
+		echo "[lte] LTE is disabled (network.lte.disabled=1)"
+		return 0
+	fi
+
+	# Check if Quectel modem is detected
+	lte_usb=$(lsusb | grep -i "2c7c:0901")
+	if [ -z "$lte_usb" ]; then
+		echo "[lte] Quectel LTE module not detected (2c7c:0901)"
+		return 1
+	fi
+
+	# Create temporary status directory
+	mkdir -p /tmp/lte
+	echo "4" > /tmp/lte/status
+
+	echo "[lte] LTE module detected, starting quectel-CM"
+	echo "[lte] APN=$apn USER=$uname PIN=$pin PDP=$pdp"
+
+	# Start the procd service instance
+	procd_open_instance
+	procd_set_param command "$PROG"
+
+	# Add parameters dynamically
+	if [ -n "$apn" ]; then
+		if [ -n "$uname" ] && [ -n "$pwd" ]; then
+			procd_append_param command -s "$apn" "$uname" "$pwd" 0
+		else
+			procd_append_param command -s "$apn"
+		fi
+	fi
+
+	[ -n "$pin" ] && procd_append_param command -p "$pin"
+
+	case "$pdp" in
+		ipv4) procd_append_param command -4 ;;
+		ipv6) procd_append_param command -6 ;;
+		ipv4v6) procd_append_param command -f ;;
+	esac
+
+	procd_set_param respawn
+	procd_close_instance
+
+	echo "[lte] quectel-CM started successfully"
+}
+
+# ---- Triggers ----
+service_triggers() {
+	procd_add_reload_trigger "network"
+	procd_add_validation validate_lte_section
+}
+
+# ---- Stop service ----
+stop_service() {
+#	echo "[lte] Stopping LTE service"
+	service_stop "$PROG"
+	ip addr flush dev usb0 2>/dev/null
+	ip link set dev usb0 down 2>/dev/null
+}
